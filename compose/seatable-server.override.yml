@@ -1,1 +1,136 @@
+services:
+  seatable-server:
+    container_name: ${SEATABLE_CONTAINER_NAME:-seatable-server}
+    environment:
+      - no_proxy=${MACHINE_NOPROXY},${MACHINE_HOST},${MACHINE_FQDN},ldap-proxy,smtprelay,smtprelay-02,${SEATABLE_CONTAINER_NAME},${SEATABLE_AI_CONTAINER_NAME},${SEATABLE_DB_CONTAINER_NAME},${SEATABLE_REDIS_CONTAINER_NAME},${PYTHON_SCHEDULER_NAME},${PYTHON_STARTER_NAME},${PYTHON_RUNNER_NAME},${SEATABLE_TLDRAW_CONTAINER_NAME},${DTABLE_SERVER_CONTAINER_NAME},${SEATABLE_AUTOMATION_WORKER_CONTAINER_NAME},${SEATABLE_HTML_SERVER_CONTAINER_NAME}
+      - NO_PROXY=${MACHINE_NOPROXY},${MACHINE_HOST},${MACHINE_FQDN},ldap-proxy,smtprelay,smtprelay-02,${SEATABLE_CONTAINER_NAME},${SEATABLE_AI_CONTAINER_NAME},${SEATABLE_DB_CONTAINER_NAME},${SEATABLE_REDIS_CONTAINER_NAME},${PYTHON_SCHEDULER_NAME},${PYTHON_STARTER_NAME},${PYTHON_RUNNER_NAME},${SEATABLE_TLDRAW_CONTAINER_NAME},${DTABLE_SERVER_CONTAINER_NAME},${SEATABLE_AUTOMATION_WORKER_CONTAINER_NAME},${SEATABLE_HTML_SERVER_CONTAINER_NAME}
+      - http_proxy=${MACHINE_PROXYPROTOCOL}${MACHINE_PROXY}
+      - HTTP_PROXY=${MACHINE_PROXYPROTOCOL}${MACHINE_PROXY}
+      - https_proxy=${MACHINE_PROXYPROTOCOL}${MACHINE_PROXY}
+      - HTTPS_PROXY=${MACHINE_PROXYPROTOCOL}${MACHINE_PROXY}
+      - ftp_proxy=${MACHINE_PROXYPROTOCOL}${MACHINE_PROXY}
+      - FTP_PROXY=${MACHINE_PROXYPROTOCOL}${MACHINE_PROXY}
+# Extra from files
+      - API_GATEWAY_BASE_API_LIMIT_PER_MINUTE=${API_GATEWAY_BASE_API_LIMIT_PER_MINUTE:-500}
+      - PYTHON_RUNNER_NETWORK=${PYTHON_RUNNER_NETWORK:-runner-net}
+      - AUTOMATION_RATE_LIMIT_PER_BASE_MINUTE=${AUTOMATION_RATE_LIMIT_PER_BASE_MINUTE:-1000}
+      - ENABLE_HTML_PAGES_AI_AGENT=${ENABLE_HTML_PAGES_AI_AGENT:-false}
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG:-10M}
+        max-file: ${MACHINE_MAXFILE:-3}
+#    volumes: !reset []
+# unset bind mount and use nginx from image
+    volumes: !override
+      - "${SEATABLE_DATA_DIR:?Variable is not set or empty}:/shared"
+# CHANGE THIS?
+#      - ./config/seatable-nginx.conf:/etc/nginx/sites-enabled/default
+      - type: bind
+        source: "${SEATABLE_LICENSE_FILE:-./seatable-license.txt}"
+        target: "/shared/seatable/seatable-license.txt"
+        read_only: ${SEATABLE_LICENSE_FORCE_READ_ONLY:-false}
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl --fail --noproxy localhost http://localhost:8000 || exit 1
+      start_period: 2m0s
+#    labels: !reset []
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-bridge"
+# Middleware 1
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.referrerPolicy=same-origin"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.browserXssFilter=true"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.stsPreload=true"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-headers.headers.customResponseHeaders.Server=unknown server"
+# Middleware 2
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-strict.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-strict.headers.contentSecurityPolicy=\
+          block-all-mixed-content; \
+          default-src 'none';
+          style-src 'unsafe-inline' 'self' fonts.googleapis.com; \
+          script-src 'unsafe-inline' 'unsafe-eval' 'self'; \
+          script-src-elem 'unsafe-inline' 'self' ${SEATABLE_SERVER_HOSTNAME}:${ONLYOFFICE_PORT:-6233} ${ONLYOFFICE_HOSTNAME:-} maps.googleapis.com unpkg.com; \
+          font-src 'self' data: unpkg.com cdn.tldraw.com; \
+          img-src 'self' data: blob: https: market.seatable.io market.seatable.com mt0.google.com maps.googleapis.com maps.gstatic.com cdn.tldraw.com; \
+          media-src 'self'; \
+          form-action 'self' ${SEATABLE_SERVER_HOSTNAME}:${COLLABORA_PORT:-6232} ${COLLABORA_HOSTNAME:-}; \
+          connect-src 'self' market.seatable.io market.seatable.com https: ws: blob: data:; \
+          frame-src 'self' ${SEATABLE_SERVER_HOSTNAME}:${COLLABORA_PORT:-6232} ${COLLABORA_HOSTNAME:-} ${SEATABLE_SERVER_HOSTNAME}:${ONLYOFFICE_PORT:-6233} ${ONLYOFFICE_HOSTNAME:-}; \
+          frame-ancestors 'self'; \
+          worker-src 'self' blob:; \
+          manifest-src 'self'; \
+          object-src 'self'; \
+          base-uri 'self';"
+# Middleware 3
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-allow.headers.contentSecurityPolicy=''"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-allow.headers.customFrameOptionsValue=ALLOWALL"
+# Middleware 4
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowmore.headers.contentSecurityPolicy=''"
+# Routers und der Rest
+#      traefik.http.routers.seatable-http.rule: "Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`)"
+#      traefik.http.routers.seatable-http.middlewares: "lhsserver@file,seatable-https@docker"
+#      traefik.http.routers.seatable-http.entrypoints: "web"
+#      traefik.http.middlewares.seatable-https.redirectscheme.scheme: "https"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.entrypoints=websecure"
+#      traefik.http.routers.seatable.middlewares: "warteheaders@file,ipwhitelist-lhsproxies@file" #,seatable-domainredirect@docker"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-headers@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-strict@docker,${ENV_TRAEFIK_MIDDLEWARES:-ipwhitelist-lhsproxies@file}" #,seatable-domainredirect@docker"
+#      traefik.http.middlewares.seatable-domainredirect.redirectregex.regex: "^https://${MACHINE_APP1}/(.*)"
+#      traefik.http.middlewares.seatable-domainredirect.redirectregex.replacement: "https://${MACHINE_APP3}/$${1}"
+#      traefik.http.middlewares.seatable-domainredirect.redirectregex.permanent: true
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.rule=Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`)"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.tls.certresolver=${ENV_CERTRESOLVER?Variable is not set or empty}"
+      - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}.loadbalancer.server.port=${SEATABLE_UPSTREAM_PORT:-80}"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.service=${SEATABLE_CONTAINER_PREFIX:-seatable}"
+      # Allow iframes for some directories 
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed.entrypoints=websecure"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-headers@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-allow@docker"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed.rule=Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`) && ( PathPrefix(`/dtable/view-external-links/`) ||  PathPrefix(`/dtable/external-links/`) ||  PathPrefix(`/dtable/external-apps/`) ||  PathPrefix(`/dtable/forms/`) ||  PathPrefix(`/apps/custom/`) ||  PathPrefix(`/external-apps/`) )"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed.tls.certresolver=${ENV_CERTRESOLVER?Variable is not set or empty}"
+      - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed.loadbalancer.server.port=${SEATABLE_UPSTREAM_PORT:-80}"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed.service=${SEATABLE_CONTAINER_PREFIX:-seatable}-allowed"
+      # Even looser restrictions
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.entrypoints=websecure"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-headers@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-allowmore@docker"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.rule=Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`) && ( PathPrefix(`/dtable/external-apps-edit/`) )"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.tls.certresolver=${ENV_CERTRESOLVER?Variable is not set or empty}"
+      - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.loadbalancer.server.port=${SEATABLE_UPSTREAM_PORT:-80}"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.service=${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore"
+      - "autoheal=true"
+  mariadb:
+    container_name: ${SEATABLE_DB_CONTAINER_NAME:-seatable-mariadb}
+    logging:
+      driver: json-file
+      options:
+        max-size: ${MACHINE_MAXLOG:-10M}
+        max-file: ${MACHINE_MAXFILE:-3}
+    environment:
+      - MARIADB_AUTO_UPGRADE=${ENV_MARIADB_AUTO_UPGRADE:-1}
+    volumes:
+      - "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro" 
+      - "${SEATABLE_DB_DIR:?Variable is not set or empty}:/var/lib/mysql"
+#  caddy:
+#    volumes:
+#      - "/usr/share/container/container-data/seatable-update-6.2/caddy:/data/caddy"
+#      - "/var/run/user/1000/docker.sock:/var/run/docker.sock"
+  redis:
+    container_name: ${SEATABLE_REDIS_CONTAINER_NAME:-seatable-redis}
+    volumes:
+      - ${SEATABLE_REDIS_DIR:?Variable is not set or empty}:/data:rw
+    logging:
+      driver: json-file
+      options:
+        max-size: ${MACHINE_MAXLOG:-10M}
+        max-file: ${MACHINE_MAXFILE:-3}
 
+networks:
+  frontend-net:
+    external: ${SEATABLE_FRONTEND_EXT:-false}
+    name: ${SEATABLE_FRONTEND_NET:-frontend-net}
+  backend-seatable-net:
+    name: "${SEATABLE_BACKEND_NET:-backend-seatable-net}"
