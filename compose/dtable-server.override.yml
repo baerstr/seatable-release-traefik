@@ -1,0 +1,18 @@
+services:
+  dtable-server:
+    container_name: ${DTABLE_SERVER_CONTAINER_NAME:-dtable-server}
+    environment:
+      - AUTOMATION_RATE_LIMIT_PER_BASE_MINUTE=${AUTOMATION_RATE_LIMIT_PER_BASE_MINUTE:-1000}
+    volumes: !override
+      - "${SEATABLE_DATA_DIR:?Variable is not set or empty}:/shared"
+# CHANGE THIS?
+#      - ./config/seatable-nginx.conf:/etc/nginx/sites-enabled/default
+      - type: bind
+        source: "${SEATABLE_LICENSE_FILE:-./seatable-license.txt}"
+        target: "/shared/seatable/seatable-license.txt"
+        read_only: ${SEATABLE_LICENSE_FORCE_READ_ONLY:-false}
+        bind:
+          create_host_path: false
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG}
