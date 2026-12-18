@@ -1,0 +1,25 @@
+---
+services:
+  seatable-html-server:
+    image: ${SEATABLE_HTML_SERVER_IMAGE:-seatable/custom-app-server:6.2.10}
+    container_name: ${SEATABLE_HTML_SERVER_CONTAINER_NAME:-seatable-html-server}
+    environment:
+      - ENABLE_HTML_PAGES_AI_AGENT=${ENABLE_HTML_PAGES_AI_AGENT:-false}
+    volumes:
+      - ${SEATABLE_DATA_DIR:?Variable is not set or empty}:/shared:rw
+    depends_on:
+      seatable-server:
+        condition: service_healthy
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG}
+    labels: !override
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-bridge"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.entrypoints=websecure"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-html-prefixing.stripprefix.prefixes=/app-server"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-headers@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-html-prefixing@docker"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.rule=Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`) && PathPrefix(`/app-server/`)"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.tls.certresolver=${ENV_CERTRESOLVER?Variable is not set or empty}"
+      - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.loadbalancer.server.port=8088"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.service=${SEATABLE_CONTAINER_PREFIX:-seatable}-html"
