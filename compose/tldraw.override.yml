@@ -1,0 +1,32 @@
+---
+services:
+  caddy:
+    labels: !override {}
+    profiles:
+      - dummy-profile
+
+  tldraw-worker:
+    image: ${TLDRAW_IMAGE:-seatable/tldraw-worker}:${TLDRAW_VERSION:-2.6.1}
+    container_name: ${SEATABLE_TLDRAW_CONTAINER_NAME:-tldraw-worker}
+    environment:
+#      - WDS_SOCKET_HOST=${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}
+#      - WDS_SOCKET_PORT=${TLDRAW_PORT:-6239}
+      - NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+#      - NODE_TLS_REJECT_UNAUTHORIZED=0
+      - TLDRAW_PORT=${TLDRAW_PORT:-6239}
+    volumes:
+      - "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro" 
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG}
+    labels: !override
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-bridge"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.entrypoints=websecure"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw-prefixing@docker,warteheaders@file,${ENV_TRAEFIK_MIDDLEWARES:-ipwhitelist-lhsproxies@file}"
+      - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw-prefixing.stripprefix.prefixes=/tldraw"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.rule=Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`) && PathPrefix(`/tldraw`)"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.tls.certresolver=${ENV_CERTRESOLVER}"
+      - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.loadbalancer.server.port=5858"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.service=${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw"
+      - "autoheal=true"
