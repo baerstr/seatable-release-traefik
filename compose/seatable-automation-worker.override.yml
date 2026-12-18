@@ -1,0 +1,8 @@
+services:
+  seatable-automation-worker:
+    container_name: ${SEATABLE_AUTOMATION_WORKER_CONTAINER_NAME:-seatable-automation-worker}
+    volumes: !override
+      - ${SEATABLE_DATA_DIR:?Variable is not set or empty}:/shared:rw
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG}
