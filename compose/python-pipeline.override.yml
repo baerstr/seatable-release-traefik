@@ -1,0 +1,40 @@
+---
+services:
+  python-scheduler:
+    container_name: ${PYTHON_SCHEDULER_NAME:-python-scheduler}
+    environment:
+      - PYTHON_RUNNER_NETWORK=${PYTHON_RUNNER_NETWORK:-runner-net}
+    volumes:
+      - "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro" 
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG:-10M}
+        max-file: ${MACHINE_MAXFILE:-3}
+
+  python-starter:
+    container_name: ${PYTHON_STARTER_NAME:-python-starter}
+    environment:
+      - PYTHON_RUNNER_NETWORK=${PYTHON_RUNNER_NETWORK:-runner-net}
+    volumes:
+      - "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro" 
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG:-10M}
+        max-file: ${MACHINE_MAXFILE:-3}
+
+  python-runner:
+    container_name: ${PYTHON_RUNNER_NAME:-python-runner}
+
+networks:
+  frontend-net:
+    external: ${SEATABLE_FRONTEND_EXT:-false}
+    name: ${SEATABLE_FRONTEND_NET:-frontend-net}
+  backend-scheduler-net:
+    name: ${PYTHON_BACKEND_NET:-backend-scheduler-net}
+  # Network shared by all job containers
+  runner-net:
+    name: ${PYTHON_RUNNER_NET:-runner-net}
+    driver: bridge
+    driver_opts:
+      # Disable inter-container connectivity
+      com.docker.network.bridge.enable_icc: "false"
