@@ -23,7 +23,7 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=common-bridge"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.entrypoints=websecure"
-      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw-prefixing@docker,warteheaders@file${ENV_TRAEFIK_MIDDLEWARES-,ipwhitelist-lhsproxies@file}"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw-prefixing@docker${ENV_TRAEFIK_TLDRAW_MIDDLEWARES-,warteheaders@file}${ENV_TRAEFIK_MIDDLEWARES-,ipwhitelist-lhsproxies@file}"
       - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw-prefixing.stripprefix.prefixes=/tldraw"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.rule=Host(`${SEATABLE_SERVER_HOSTNAME:?Variable is not set or empty}`) && PathPrefix(`/tldraw`)"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-tldraw.tls.certresolver=${ENV_CERTRESOLVER}"
