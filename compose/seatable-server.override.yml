@@ -79,7 +79,7 @@ services:
 #      traefik.http.middlewares.seatable-https.redirectscheme.scheme: "https"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.entrypoints=websecure"
 #      traefik.http.routers.seatable.middlewares: "warteheaders@file,ipwhitelist-lhsproxies@file" #,seatable-domainredirect@docker"
-      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-headers@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-strict@docker,${ENV_TRAEFIK_MIDDLEWARES:-ipwhitelist-lhsproxies@file}" #,seatable-domainredirect@docker"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}.middlewares=brotliin@docker,brotliout@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-headers@docker,${SEATABLE_CONTAINER_PREFIX:-seatable}-strict@docker${ENV_TRAEFIK_MIDDLEWARES-,ipwhitelist-lhsproxies@file}" #,seatable-domainredirect@docker"
 #      traefik.http.middlewares.seatable-domainredirect.redirectregex.regex: "^https://${MACHINE_APP1}/(.*)"
 #      traefik.http.middlewares.seatable-domainredirect.redirectregex.replacement: "https://${MACHINE_APP3}/$${1}"
 #      traefik.http.middlewares.seatable-domainredirect.redirectregex.permanent: true
