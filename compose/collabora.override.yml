@@ -13,6 +13,9 @@ services:
       #- "aliasgroup2=https://cloud.gebaer.de"
       - "aliasgroup1=${COLLABORA_ALIAS_GROUP:-${SEATABLE_SERVER_HOSTNAME}}"
       - "server_name=${COLLABORA_SERVER_HOSTNAME}:${COLLABORA_PORT:-6232}"
+    logging:
+      options:
+        max-size: ${MACHINE_MAXLOG}
     labels: !override
       autoheal: true
       traefik.enable: true
