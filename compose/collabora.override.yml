@@ -11,7 +11,7 @@ services:
       #- "aliasgroup1=" # comma separated list of domais, allowed to use collabora online. e.g. https://cloud.seatable.io
       #- "aliasgroup1=https://seatable.gebaer.de"
       #- "aliasgroup2=https://cloud.gebaer.de"
-      - "aliasgroup1=${COLLABORA_ALIAS_GROUP:-${SEATABLE_SERVER_HOSTNAME}}"
+      - "aliasgroup1=${COLLABORA_ALIAS_GROUP:-${SEATABLE_SERVER_URL}}"
       - "server_name=${COLLABORA_SERVER_HOSTNAME}:${COLLABORA_PORT:-6232}"
     logging:
       options:
