@@ -19,7 +19,7 @@ services:
     labels: !override
       - "autoheal=true"
       - "traefik.enable=true
-      - "traefik.docker.network: "${TRAEFIK_FRONTEND_NET:-frontend-net}"
+      - "traefik.docker.network=${TRAEFIK_FRONTEND_NET:-frontend-net}"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.entrypoints=websecure"
 #     - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.middlewares=brotliin@docker,brotliout@docker,seatableheaders@docker,seatableallow@docker,collabora-host@docker"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.middlewares=brotliin@docker,brotliout@docker"
