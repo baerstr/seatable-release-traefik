@@ -1,0 +1,7 @@
+---
+services:
+  caddy:
+    labels: !override {}
+    profiles:
+      - dummy-profile
+
