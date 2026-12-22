@@ -28,7 +28,7 @@ services:
       - "autoheal=true"
       - "traefik.enable=true"
       - "traefik.docker.network=${TRAEFIK_FRONTEND_NET:-frontend-net}"
-      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.entrypoints=websecure"
+      - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.entrypoints=${ENV_COLLABORA_ENTRYPOINT:-websecure}"
 #     - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.middlewares=brotliin@docker,brotliout@docker,seatableheaders@docker,seatableallow@docker,collabora-host@docker"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.middlewares=brotliin@docker,brotliout@docker"
 #     - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora-frame.headers.contentSecurityPolicy: frame-ancestors 'self' ${COLLABORA_FRAME_DOMAIN_1} ${COLLABORA_FRAME_DOMAIN_2}"
