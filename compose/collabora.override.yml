@@ -13,8 +13,8 @@ services:
       - "aliasgroup2=${COLLABORA_FRAME_DOMAIN_2}"
       #- "aliasgroup1=${COLLABORA_ALIAS_GROUP:-${SEATABLE_SERVER_URL}}"
       - "server_name=${COLLABORA_SERVER_HOSTNAME}:${COLLABORA_PORT:-6232}"
+      #  ${COLLABORA_FRAME_DOMAIN_1:+--o:net.content_security_policy=frame-ancestors ${COLLABORA_FRAME_DOMAIN_1}${COLLABORA_FRAME_DOMAIN_2:+ ${COLLABORA_FRAME_DOMAIN_2}}
       - extra_params=--o:admin_console.enable=${COLLABORA_ENABLE_ADMIN_CONSOLE:-false}
-        ${COLLABORA_FRAME_DOMAIN_1:+--o:net.content_security_policy=frame-ancestors ${COLLABORA_FRAME_DOMAIN_1}${COLLABORA_FRAME_DOMAIN_2:+ ${COLLABORA_FRAME_DOMAIN_2}}
         --o:ssl.enable=false
         --o:ssl.termination=true
         --o:user_interface.mode=classic
@@ -31,6 +31,7 @@ services:
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.entrypoints=websecure"
 #     - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.middlewares=brotliin@docker,brotliout@docker,seatableheaders@docker,seatableallow@docker,collabora-host@docker"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.middlewares=brotliin@docker,brotliout@docker"
+#     - "traefik.http.middlewares.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora-frame.headers.contentSecurityPolicy: frame-ancestors 'self' ${COLLABORA_FRAME_DOMAIN_1} ${COLLABORA_FRAME_DOMAIN_2}"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.rule=Host(`${COLLABORA_SERVER_HOSTNAME:?Variable is not set or empty}`)"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.tls.certresolver=${TRAEFIK_CERTRESOLVER:?Variable is not set or empty}"
       - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-collabora.loadbalancer.server.port=${COLLABORA_UPSTREAM_PORT:-9980}"
