@@ -37,7 +37,7 @@ services:
         - curl --fail --noproxy localhost http://localhost:8000 || exit 1
       start_period: 2m0s
 #    labels: !reset []
-    labels: !override!
+    labels: !override
       - "traefik.enable=true"
       - "traefik.docker.network=common-bridge"
 # Middleware 1
