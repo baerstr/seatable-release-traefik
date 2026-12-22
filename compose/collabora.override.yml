@@ -8,9 +8,9 @@ services:
   collabora:
     container_name: ${SEATABLE_COLLABORA_CONTAINER_NAME:-collabora}
     environment:
-      - "aliasgroup1=" # comma separated list of domais, allowed to use collabora online. e.g. https://cloud.seatable.io
-#      - "aliasgroup1=${COLLABORA_FRAME_DOMAIN_1}"
-#      - "aliasgroup2=${COLLABORA_FRAME_DOMAIN_2}"
+#      - "aliasgroup1=" # comma separated list of domais, allowed to use collabora online. e.g. https://cloud.seatable.io
+      - "aliasgroup1=${COLLABORA_FRAME_DOMAIN_1}"
+      - "aliasgroup2=${COLLABORA_FRAME_DOMAIN_2}"
       #- "aliasgroup1=${COLLABORA_ALIAS_GROUP:-${SEATABLE_SERVER_URL}}"
       - "server_name=${COLLABORA_HOSTNAME}:${COLLABORA_PORT:-6232}"
       #- "test='${COLLABORA_FRAME_DOMAIN_1:+--o:net.content_security_policy=frame-ancestors ${COLLABORA_FRAME_DOMAIN_1}${COLLABORA_FRAME_DOMAIN_2:+ ${COLLABORA_FRAME_DOMAIN_2}}'"
