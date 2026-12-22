@@ -12,7 +12,7 @@ services:
 #      - "aliasgroup1=${COLLABORA_FRAME_DOMAIN_1}"
 #      - "aliasgroup2=${COLLABORA_FRAME_DOMAIN_2}"
       #- "aliasgroup1=${COLLABORA_ALIAS_GROUP:-${SEATABLE_SERVER_URL}}"
-#      - "server_name=${COLLABORA_HOSTNAME}:${COLLABORA_PORT:-6232}"
+      - "server_name=${COLLABORA_HOSTNAME}:${COLLABORA_PORT:-6232}"
       #- "test='${COLLABORA_FRAME_DOMAIN_1:+--o:net.content_security_policy=frame-ancestors ${COLLABORA_FRAME_DOMAIN_1}${COLLABORA_FRAME_DOMAIN_2:+ ${COLLABORA_FRAME_DOMAIN_2}}'"
 #      - extra_params=--o:admin_console.enable=${COLLABORA_ENABLE_ADMIN_CONSOLE:-false}
 #        --o:ssl.enable=false
