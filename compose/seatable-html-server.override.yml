@@ -8,8 +8,12 @@ services:
     volumes:
       - ${SEATABLE_DATA_DIR:?Variable is not set or empty}:/shared:rw
     depends_on:
+      mariadb:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
+      redis:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
       seatable-server:
-        condition: service_healthy
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
     logging:
       options:
         max-size: ${MACHINE_MAXLOG}
