@@ -13,3 +13,5 @@ services:
       - ${RESTIC_DATA_DIR:-/opt/restic}/hooks:/hooks:ro
       - ${RESTIC_DATA_DIR:-/opt/restic}/logs:/var/log/restic
       - ${RESTIC_DATA_DIR:-/opt/restic}/rclone:/root/.config/rclone
+    environment:
+      - LOG_LEVEL=${RESTIC_LOG_LEVEL:-INFO}
