@@ -16,3 +16,10 @@ services:
     logging:
       options:
         max-size: ${MACHINE_MAXLOG}
+    depends_on:
+      mariadb:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
+      redis:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
+      seatable-server:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
