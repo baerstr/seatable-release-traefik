@@ -23,3 +23,8 @@ services:
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.tls.certresolver=${ENV_CERTRESOLVER?Variable is not set or empty}"
       - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.loadbalancer.server.port=8088"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-html.service=${SEATABLE_CONTAINER_PREFIX:-seatable}-html"
+    depends_on:
+      mariadb:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
+      redis:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
