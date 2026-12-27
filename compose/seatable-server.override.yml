@@ -103,6 +103,11 @@ services:
       - "traefik.http.services.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.loadbalancer.server.port=${SEATABLE_UPSTREAM_PORT:-80}"
       - "traefik.http.routers.${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore.service=${SEATABLE_CONTAINER_PREFIX:-seatable}-allowedmore"
       - "autoheal=true"
+    depends_on:
+      mariadb:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
+      redis:
+        condition: ${ENV_DEPEND_CONDITION:-service_healthy}
   mariadb:
     container_name: ${SEATABLE_DB_CONTAINER_NAME:-seatable-mariadb}
     logging:
