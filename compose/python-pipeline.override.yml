@@ -24,6 +24,7 @@ services:
 
   python-runner:
     container_name: ${PYTHON_RUNNER_NAME:-python-runner}
+    restart: "no"
 
 networks:
   frontend-net:
